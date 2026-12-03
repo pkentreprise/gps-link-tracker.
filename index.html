@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPS Link Tracker</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 35px 15px;
+}
+main {
+  max-width: 420px;
+  margin: auto;
+  background: #1e293b;
+  padding: 25px;
+  border-radius: 18px;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: 0;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 16px;
+  width: 100%;
+  margin-top: 15px;
+}
+a { color: #60a5fa; }
+#result { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+<h1>📍 GPS Link Tracker</h1>
+<p>Partage ta position volontairement.</p>
+<button onclick="locate()">Partager ma position</button>
+<div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+function locate() {
+  const result = document.getElementById("result");
+  result.textContent = "Demande d'autorisation GPS...";
+
+  if (!navigator.geolocation) {
+    result.textContent = "GPS non disponible.";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const map = `https://www.google.com/maps?q=${lat},${lon}`;
+
+      result.innerHTML = `
+        <h3>Position obtenue</h3>
+        <p>Latitude : ${lat.toFixed(6)}</p>
+        <p>Longitude : ${lon.toFixed(6)}</p>
+        <p><a href="${map}" target="_blank" rel="noopener">Voir sur Google Maps</a></p>
+        <button id="share">Partager ma position</button>
+      `;
+
+      document.getElementById("share").onclick = async () => {
+        try {
+          if (navigator.share) {
+            await navigator.share({
+              title: "Ma position GPS",
+              text: "Voici ma position partagée volontairement :",
+              url: map
+            });
+          } else {
+            await navigator.clipboard.writeText(map);
+            alert("Lien copié !");
+          }
+        } catch (e) {
+          if (e.name !== "AbortError") {
+            alert("Impossible de partager le lien.");
+          }
+        }
+      };
+    },
+    () => {
+      result.textContent =
+        "Autorisation refusée ou position indisponible.";
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+}
+</script>
+</body>
+</html>
